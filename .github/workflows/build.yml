@@ -1,0 +1,38 @@
+name: Build IPA
+
+on: push
+
+jobs:
+  build:
+    runs-on: macos-13
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show schemes
+        run: xcodebuild -list -project Gesture-Recognition-101-CoreML-ARKit.xcodeproj
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project Gesture-Recognition-101-CoreML-ARKit.xcodeproj \
+            -target Gesture-Recognition-101-CoreML-ARKit \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package ipa
+        run: |
+          APP=$(find build -type d -name "*.app" | head -n 1)
+          echo "Found app: $APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r gesture-101-unsigned.ipa Payload
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gesture-101-unsigned-ipa
+          path: gesture-101-unsigned.ipa
