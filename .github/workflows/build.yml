@@ -21,7 +21,8 @@ jobs:
             -sdk iphoneos \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGN_IDENTITY="" \
+            OTHER_LDFLAGS='-Wl,-no_fixup_chains'
 
       - name: Package ipa
         run: |
